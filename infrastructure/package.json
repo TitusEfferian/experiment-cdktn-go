@@ -1,0 +1,39 @@
+{
+  "name": "infrastructure",
+  "version": "1.0.0",
+  "main": "main.js",
+  "types": "main.ts",
+  "license": "MPL-2.0",
+  "private": true,
+  "scripts": {
+    "get": "cdktn get",
+    "build": "tsc",
+    "synth": "cdktn synth",
+    "diff": "cdktn diff infrastructure",
+    "deploy": "cdktn deploy infrastructure",
+    "destroy": "cdktn destroy infrastructure",
+    "compile": "tsc --pretty",
+    "watch": "tsc -w",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "upgrade": "npm install cdktn@latest cdktn-cli@latest",
+    "upgrade:next": "npm install cdktn@next cdktn-cli@next"
+  },
+  "engines": {
+    "node": ">=22.0"
+  },
+  "dependencies": {
+    "@cdktn/provider-aws": "^26.1.0",
+    "cdktn": "^0.25.2",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "cdktn-cli": "^0.25.2",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  }
+}

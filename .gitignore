@@ -7,3 +7,9 @@ experiment-cdktn-go
 # Local environment
 .env
 .env.*
+
+node_modules/
+cdktf.out/
+.terraform/
+*.tfstate
+*.tfstate.*
