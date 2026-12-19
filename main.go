@@ -20,7 +20,6 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	// Listen first so the startup line is only printed once the port is bound.
 	ln, err := net.Listen("tcp", srv.Addr)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
