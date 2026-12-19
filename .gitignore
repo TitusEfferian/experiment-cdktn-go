@@ -1,0 +1,9 @@
+# Built binaries
+experiment-cdktn-go
+*.exe
+*.test
+*.out
+
+# Local environment
+.env
+.env.*
