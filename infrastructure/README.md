@@ -30,7 +30,7 @@ Requires Node.js >= 22 and the Terraform CLI (>= 1.5.7) on `PATH`.
 
 ```sh
 cd infrastructure
-node npm-env.mjs ci   # exact install from package-lock.json; reads the token from .env, see below
+npm run setup      # exact install from package-lock.json; reads the token from .env, see below
 npm run synth      # writes Terraform JSON to cdktf.out/
 npm test           # jest unit tests in __tests__/
 npx tsc --noEmit   # type check only
@@ -78,10 +78,15 @@ Open `.env` and replace the placeholder with a personal access token (classic) t
 UTF-8. Then install through the loader:
 
 ```sh
-node npm-env.mjs ci                      # exact install from package-lock.json
-node npm-env.mjs install                 # after changing package.json
-node npm-env.mjs install <package>       # add or update a dependency
+npm run setup                # exact install from package-lock.json
+npm run deps                 # after changing package.json
+npm run deps -- <package>    # add or update a dependency
 ```
+
+These scripts, and `npm run upgrade` / `npm run upgrade:next`, call the loader `npm-env.mjs`:
+`setup` is `node npm-env.mjs ci` and `deps` is `node npm-env.mjs install`. `npm run` itself needs
+no token and no `node_modules`, so `npm run setup` works on a fresh clone. The loader can also be
+called directly with any npm arguments, for example `node npm-env.mjs ci`.
 
 npm does not read `.env` files; it only expands `${NODE_AUTH_TOKEN}` from the environment of its
 own process, and it resolves registry credentials before any `preinstall` script runs.
@@ -213,7 +218,7 @@ Prerequisites:
 
 ```sh
 cd infrastructure
-node npm-env.mjs ci                  # exact install from package-lock.json; reads the token from .env
+npm run setup                        # exact install from package-lock.json; reads the token from .env
 npx cdktn diff infrastructure        # plan; creates nothing
 npx cdktn deploy infrastructure      # asks for approval, then creates the resources
 ```

@@ -30,7 +30,8 @@ deploys) and `infrastructure/` is a standalone npm package. Run npm and `cdktn` 
 - `.env.example`: committed template for `.env`; one line, `NODE_AUTH_TOKEN=` and a placeholder
 - `.env`: git-ignored, holds only `NODE_AUTH_TOKEN`; never commit, print or log it
 - `npm-env.mjs`: runs npm with `NODE_AUTH_TOKEN` taken from `.env`
-  (`node npm-env.mjs <npm arguments>`); no dependencies, must work before `node_modules` exists
+  (`node npm-env.mjs <npm arguments>`); no dependencies, must work before `node_modules` exists;
+  called by the `setup`, `deps`, `upgrade` and `upgrade:next` npm scripts
 - `cdktf.json`: project config (language, app command, providers; `terraformModules` stays empty)
 - `cdktf.out/`: Terraform JSON written by `cdktn synth`; do not edit
 
@@ -40,7 +41,7 @@ deploys) and `infrastructure/` is a standalone npm package. Run npm and `cdktn` 
   first-boot script come from `@titusefferian/experiment-cdktn-package`
   (https://github.com/TitusEfferian/experiment-cdktn-package); change them there.
 - Installs need `NODE_AUTH_TOKEN`, a classic personal access token with `read:packages`. It lives
-  in the git-ignored `.env`; run `node npm-env.mjs ci` or `node npm-env.mjs install [package]`.
+  in the git-ignored `.env`; run `npm run setup` (exact install) or `npm run deps [-- package]`.
   Plain `npm ci` and `npm install` work only when the variable is exported in the shell, and an
   exported value wins over `.env`. Other npm commands do not need the token.
 - npm does not read `.env`, and a `preinstall` script runs too late to set the token.
