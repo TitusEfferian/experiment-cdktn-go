@@ -6,7 +6,6 @@
   "license": "MPL-2.0",
   "private": true,
   "scripts": {
-    "get": "cdktn get",
     "build": "tsc",
     "synth": "cdktn synth",
     "diff": "cdktn diff infrastructure",
@@ -24,6 +23,7 @@
   },
   "dependencies": {
     "@cdktn/provider-aws": "^26.1.0",
+    "@titusefferian/experiment-cdktn-package": "^1.0.0",
     "cdktn": "^0.25.2",
     "constructs": "^10.8.1"
   },
