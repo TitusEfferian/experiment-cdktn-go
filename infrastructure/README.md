@@ -30,7 +30,7 @@ Requires Node.js >= 22 and the Terraform CLI (>= 1.5.7) on `PATH`.
 
 ```sh
 cd infrastructure
-npm ci             # exact install from package-lock.json; needs NODE_AUTH_TOKEN, see below
+node npm-env.mjs ci   # exact install from package-lock.json; reads the token from .env, see below
 npm run synth      # writes Terraform JSON to cdktf.out/
 npm test           # jest unit tests in __tests__/
 npx tsc --noEmit   # type check only
@@ -64,20 +64,48 @@ environment variable:
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-Before `npm ci` or `npm install`, set `NODE_AUTH_TOKEN` in the shell to a personal access token
-(classic) with the `read:packages` scope:
+The token itself lives in `infrastructure/.env`, a git-ignored file that holds only
+`NODE_AUTH_TOKEN`. The committed `.env.example` shows what goes in it. On a new clone, or on
+another device:
 
 ```sh
-export NODE_AUTH_TOKEN=<your token>
-npm ci
+cd infrastructure
+cp .env.example .env       # PowerShell: Copy-Item .env.example .env
 ```
 
+Open `.env` and replace the placeholder with a personal access token (classic) that has the
+`read:packages` scope, so the file is the single line `NODE_AUTH_TOKEN=<your token>`. Save it as
+UTF-8. Then install through the loader:
+
+```sh
+node npm-env.mjs ci                      # exact install from package-lock.json
+node npm-env.mjs install                 # after changing package.json
+node npm-env.mjs install <package>       # add or update a dependency
+```
+
+npm does not read `.env` files; it only expands `${NODE_AUTH_TOKEN}` from the environment of its
+own process, and it resolves registry credentials before any `preinstall` script runs.
+`npm-env.mjs` closes that gap: it reads `NODE_AUTH_TOKEN` from the `.env` next to it, whatever the
+current directory is, and runs `npm` with the arguments it was given, passing npm's exit code
+through. It uses only Node built-ins, so it works before `node_modules` exists, and it behaves the
+same in PowerShell, Git Bash and on Linux or macOS. It never prints the token. It stops with a
+one-line error when `.env` is missing, when the value is empty or when it is still the placeholder
+from `.env.example`.
+
 - GitHub's npm registry requires a token even for public packages, and it does not support
-  fine-grained tokens; without the variable the install of the package fails.
-- Never commit the token. `.npmrc` holds only the `${NODE_AUTH_TOKEN}` placeholder and must stay
-  that way.
+  fine-grained tokens; without the token the install of the package fails with `401 Unauthorized`.
+- Never commit the token. `.env` is ignored by the root `.gitignore`; `.env.example` and `.npmrc`
+  are tracked, so `.env.example` keeps its placeholder and `.npmrc` keeps only the
+  `${NODE_AUTH_TOKEN}` reference.
+- Plain `npm ci` and `npm install` still work when `NODE_AUTH_TOKEN` is exported in the shell
+  (`export NODE_AUTH_TOKEN=<your token>`, or `$env:NODE_AUTH_TOKEN = "<your token>"` in
+  PowerShell). An exported variable wins over the file: the loader reads `.env` only when the
+  variable is unset or empty, and then `.env` does not have to exist.
+- Only installs need the token. `npm test`, `npm run synth`, `npx tsc --noEmit` and the other
+  commands run without it.
 - A project-level `_authToken` line overrides one in `~/.npmrc`, so a token stored there is not
-  used for this folder; the environment variable is the only source.
+  used for this folder; the `NODE_AUTH_TOKEN` environment variable, exported in the shell or set
+  from `.env` by the loader, is the only source.
 
 ## What it defines
 
@@ -185,7 +213,7 @@ Prerequisites:
 
 ```sh
 cd infrastructure
-npm ci                               # exact install from package-lock.json; needs NODE_AUTH_TOKEN
+node npm-env.mjs ci                  # exact install from package-lock.json; reads the token from .env
 npx cdktn diff infrastructure        # plan; creates nothing
 npx cdktn deploy infrastructure      # asks for approval, then creates the resources
 ```

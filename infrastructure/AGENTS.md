@@ -27,6 +27,10 @@ deploys) and `infrastructure/` is a standalone npm package. Run npm and `cdktn` 
   read and templated at synth time; no shebang or `set` line, keep LF endings
 - `.npmrc`: points the `@titusefferian` scope at GitHub Packages; the token comes from
   `NODE_AUTH_TOKEN`
+- `.env.example`: committed template for `.env`; one line, `NODE_AUTH_TOKEN=` and a placeholder
+- `.env`: git-ignored, holds only `NODE_AUTH_TOKEN`; never commit, print or log it
+- `npm-env.mjs`: runs npm with `NODE_AUTH_TOKEN` taken from `.env`
+  (`node npm-env.mjs <npm arguments>`); no dependencies, must work before `node_modules` exists
 - `cdktf.json`: project config (language, app command, providers; `terraformModules` stays empty)
 - `cdktf.out/`: Terraform JSON written by `cdktn synth`; do not edit
 
@@ -35,8 +39,12 @@ deploys) and `infrastructure/` is a standalone npm package. Run npm and `cdktn` 
 - The VPC and EC2 modules, security group, IAM profile, outputs and the common part of the
   first-boot script come from `@titusefferian/experiment-cdktn-package`
   (https://github.com/TitusEfferian/experiment-cdktn-package); change them there.
-- `npm ci` and `npm install` need `NODE_AUTH_TOKEN` set to a classic personal access token with
-  `read:packages`. Never write a token into `.npmrc` or any other tracked file.
+- Installs need `NODE_AUTH_TOKEN`, a classic personal access token with `read:packages`. It lives
+  in the git-ignored `.env`; run `node npm-env.mjs ci` or `node npm-env.mjs install [package]`.
+  Plain `npm ci` and `npm install` work only when the variable is exported in the shell, and an
+  exported value wins over `.env`. Other npm commands do not need the token.
+- npm does not read `.env`, and a `preinstall` script runs too late to set the token.
+- Never write a token into `.npmrc`, `.env.example` or any other tracked file.
 - Pass the raw script as `userData`; `Ec2AppHost` escapes it for Terraform. Do not escape it again.
 - Do not declare the `instance_id`, `public_ip`, `public_dns` or `url` outputs in the stack;
   `Ec2AppHost` creates them.
