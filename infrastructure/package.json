@@ -6,7 +6,8 @@
   "license": "MPL-2.0",
   "private": true,
   "scripts": {
-    "get": "cdktn get",
+    "setup": "node npm-env.mjs ci",
+    "deps": "node npm-env.mjs install",
     "build": "tsc",
     "synth": "cdktn synth",
     "diff": "cdktn diff infrastructure",
@@ -16,14 +17,15 @@
     "watch": "tsc -w",
     "test": "jest",
     "test:watch": "jest --watch",
-    "upgrade": "npm install cdktn@latest cdktn-cli@latest",
-    "upgrade:next": "npm install cdktn@next cdktn-cli@next"
+    "upgrade": "node npm-env.mjs install cdktn@latest cdktn-cli@latest",
+    "upgrade:next": "node npm-env.mjs install cdktn@next cdktn-cli@next"
   },
   "engines": {
     "node": ">=22.0"
   },
   "dependencies": {
     "@cdktn/provider-aws": "^26.1.0",
+    "@titusefferian/experiment-cdktn-package": "^1.0.0",
     "cdktn": "^0.25.2",
     "constructs": "^10.8.1"
   },

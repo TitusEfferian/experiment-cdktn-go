@@ -9,10 +9,7 @@
   },
   "sendUsageTelemetry": "false",
   "terraformProviders": [],
-  "terraformModules": [
-    "terraform-aws-modules/vpc/aws@6.9.0",
-    "terraform-aws-modules/ec2-instance/aws@6.4.1"
-  ],
+  "terraformModules": [],
   "context": {
     "failOnConstructsOutsideOfStacks": "true",
     "canonicalAssetHashes": "true"
